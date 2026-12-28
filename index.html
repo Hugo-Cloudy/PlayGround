@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Classic Chess</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <section class="game-shell" aria-label="Chess game">
+      <header class="topbar">
+        <div class="brand"><span class="crown">♛</span><span>Classic Chess</span></div>
+        <div class="status-pill" id="turnPill"><span class="turn-dot"></span><span id="turnText">White to move</span></div>
+      </header>
+
+      <div class="game-layout">
+        <aside class="player-panel player-black">
+          <div class="captured" id="capturedBlack"></div>
+          <div class="player-row">
+            <div class="avatar">♚</div>
+            <div><strong>Black</strong><small id="blackClock">Local player</small></div>
+          </div>
+        </aside>
+
+        <div class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+        </div>
+
+        <aside class="player-panel player-white">
+          <div class="player-row">
+            <div class="avatar">♔</div>
+            <div><strong>White</strong><small id="whiteClock">Local player</small></div>
+          </div>
+          <div class="captured" id="capturedWhite"></div>
+        </aside>
+      </div>
+
+      <footer class="controls">
+        <button id="undoBtn" class="control-btn" title="Undo last move"><span>↶</span> Undo</button>
+        <button id="flipBtn" class="control-btn" title="Flip board"><span>⇅</span> Flip</button>
+        <button id="newBtn" class="control-btn primary" title="Start a new game"><span>＋</span> New game</button>
+      </footer>
+    </section>
+
+    <aside class="history-panel">
+      <div class="history-header"><h2>Moves</h2><span id="moveCount">0 moves</span></div>
+      <div id="moveHistory" class="move-history"><div class="empty-history">No moves yet</div></div>
+    </aside>
+  </main>
+
+  <div id="promotionModal" class="modal" aria-hidden="true">
+    <div class="modal-card">
+      <h2>Promote pawn</h2>
+      <div class="promotion-options" id="promotionOptions"></div>
+    </div>
+  </div>
+
+  <div id="gameModal" class="modal" aria-hidden="true">
+    <div class="modal-card result-card">
+      <div id="resultIcon" class="result-icon">♚</div>
+      <h2 id="resultTitle">Checkmate</h2>
+      <p id="resultText">White wins</p>
+      <button id="playAgainBtn" class="control-btn primary">Play again</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
