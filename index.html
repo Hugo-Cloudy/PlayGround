@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Power Swap Chess</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">♞</span><span>POWER SWAP</span></div>
+      <div class="status-pill"><span id="turnDot" class="turn-dot"></span><span id="turnLabel">White to move</span></div>
+      <button id="resetBtn" class="icon-btn" aria-label="New game" title="New game">↻</button>
+    </header>
+
+    <section class="play-area">
+      <aside class="side-panel left-panel">
+        <div class="capture-card">
+          <div class="panel-label">BLACK</div>
+          <div id="blackCaptured" class="captured-row"></div>
+        </div>
+        <div class="power-card">
+          <div class="panel-label">POWER RULE</div>
+          <p>Every capture exchanges each piece's movement powers.</p>
+          <div class="swap-demo">
+            <span id="demoA" class="demo-piece black">♜</span>
+            <span class="swap-arrow">⇄</span>
+            <span id="demoB" class="demo-piece white">♘</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="board-wrap">
+        <div id="board" class="board" aria-label="Chess board"></div>
+      </section>
+
+      <aside class="side-panel right-panel">
+        <div class="capture-card">
+          <div class="panel-label">WHITE</div>
+          <div id="whiteCaptured" class="captured-row"></div>
+        </div>
+        <div id="logCard" class="log-card">
+          <div class="panel-label">GAME LOG</div>
+          <div id="gameLog" class="game-log"><div>Game started</div></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div id="modalIcon" class="modal-icon">♔</div>
+      <h2 id="modalTitle">Checkmate</h2>
+      <p id="modalText">White wins</p>
+      <button id="playAgainBtn" class="primary-btn">Play again</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
