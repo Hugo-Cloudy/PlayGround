@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PowerShift Chess</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2280%22>♛</text></svg>">
+  <style>
+    :root {
+      --ink: #1b2a41;
+      --cream: #f4eddf;
+      --board-a: #eee2c9;
+      --board-b: #1e5b55;
+      --gold: #edaa45;
+      --red: #ef6a5b;
+      --blue: #5ca9dd;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(237,170,69,.15), transparent 24rem),
+        linear-gradient(135deg, #fbf7ed 0%, #eee5d4 100%);
+    }
+    button { font: inherit; }
+    .app { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+    header {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px clamp(18px, 4vw, 52px);
+      border-bottom: 1px solid rgba(27,42,65,.12);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px; height: 42px; border: 2px solid var(--ink); border-radius: 50%;
+      display: grid; place-items: center; font-size: 26px; background: var(--cream);
+      box-shadow: 3px 3px 0 var(--gold);
+    }
+    .brand h1 { margin: 0; font-size: clamp(18px, 2vw, 26px); letter-spacing: .02em; }
+    .brand small { display: block; margin-top: 2px; font: 700 10px/1.2 ui-sans-serif, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #647078; }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn, .primary-btn {
+      border: 1.5px solid var(--ink); cursor: pointer; transition: transform .15s, box-shadow .15s;
+    }
+    .icon-btn { width: 42px; height: 42px; border-radius: 50%; background: transparent; font-size: 18px; }
+    .primary-btn { height: 42px; padding: 0 18px; border-radius: 24px; background: var(--ink); color: white; font: 800 12px ui-sans-serif, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+    .icon-btn:hover, .primary-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgba(27,42,65,.15); }
+
+    main { display: grid; grid-template-columns: 230px minmax(320px, 660px) 230px; align-items: center; justify-content: center; gap: clamp(16px, 3vw, 38px); padding: 18px clamp(12px, 3vw, 44px) 24px; }
+    .panel { min-width: 0; }
+    .turn-card { border-top: 3px solid var(--gold); padding-top: 12px; }
+    .eyebrow { margin: 0 0 8px; font: 800 10px ui-sans-serif, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #748078; }
+    .turn-name { display: flex; align-items: center; gap: 9px; font-size: 24px; font-weight: 700; }
+    .turn-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--blue); border: 2px solid var(--ink); }
+    .turn-dot.black { background: var(--ink); }
+    .captured { display: flex; gap: 8px; min-height: 52px; align-items: center; margin-top: 18px; }
+    .captured-count { width: 42px; height: 42px; border: 1px solid rgba(27,42,65,.14); border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.5); font: 800 16px ui-sans-serif, sans-serif; }
+
+    .board-wrap { width: 100%; max-width: 660px; position: relative; }
+    .board {
+      width: 100%; aspect-ratio: 1;
+      display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+      border: 9px solid var(--ink); border-radius: 5px; overflow: hidden;
+      box-shadow: 10px 12px 0 rgba(27,42,65,.12), 0 18px 45px rgba(27,42,65,.12);
+    }
+    .square { position: relative; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; }
+    .square.light { background: var(--board-a); }
+    .square.dark { background: var(--board-b); }
+    .square.selected::after, .square.last-from::after, .square.last-to::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; }
+    .square.selected::after { border: 4px solid var(--gold); background: rgba(237,170,69,.12); }
+    .square.last-from::after { border: 3px dashed rgba(237,170,69,.85); }
+    .square.last-to::after { background: rgba(237,170,69,.28); }
+    .square.valid::before { content: ''; position: absolute; width: 18%; height: 18%; border-radius: 50%; background: var(--gold); z-index: 3; box-shadow: 0 0 0 5px rgba(237,170,69,.18); }
+    .square.valid.capture::before { width: 78%; height: 78%; background: transparent; border: 4px solid var(--red); box-shadow: none; }
+    .piece { position: relative; z-index: 2; width: 76%; height: 76%; border-radius: 50%; display: grid; place-items: center; font-size: clamp(24px, 5.2vw, 48px); line-height: 1; filter: drop-shadow(0 5px 2px rgba(27,42,65,.22)); user-select: none; }
+    .piece.white { background: #fffaf0; color: var(--ink); border: 3px solid #fff; box-shadow: inset 0 -5px 0 #ddd1b9; }
+    .piece.black { background: #26374a; color: #fff3d6; border: 3px solid #26374a; box-shadow: inset 0 -5px 0 #152033; }
+
+    .rules-card { border-top: 3px solid var(--red); padding-top: 12px; }
+    .rule { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid rgba(27,42,65,.1); }
+    .rule-icon { width: 38px; height: 38px; border: 1.5px solid var(--ink); border-radius: 50%; display: grid; place-items: center; background: #fffaf0; font-size: 20px; }
+    .rule p { margin: 0; font: 700 12px/1.45 ui-sans-serif, sans-serif; }
+    .rule strong { display: block; margin-bottom: 2px; font: 800 13px Georgia, serif; }
+
+    .toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; background: var(--ink); color: white; border-radius: 30px; padding: 13px 18px; font: 800 12px ui-sans-serif, sans-serif; box-shadow: 0 10px 30px rgba(27,42,65,.25); transition: .25s; z-index: 20; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    .modal { position: fixed; inset: 0; z-index: 30; display: none; place-items: center; padding: 20px; background: rgba(27,42,65,.5); backdrop-filter: blur(5px); }
+    .modal.open { display: grid; }
+    .modal-card { width: min(440px, 100%); background: var(--cream); border: 3px solid var(--ink); border-radius: 8px; padding: 24px; box-shadow: 10px 10px 0 var(--gold); }
+    .modal-card h2 { margin: 0 0 12px; }
+    .modal-card p { line-height: 1.55; }
+    .modal-card .primary-btn { margin-top: 8px; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 150px minmax(320px, 610px); }
+      main > .rules-card { display: none; }
+    }
+    @media (max-width: 620px) {
+      header { height: 62px; padding: 8px 12px; }
+      .brand-mark { width: 38px; height: 38px; }
+      .brand small { display: none; }
+      .primary-btn { height: 38px; padding: 0 12px; }
+      main { display: flex; flex-direction: column; justify-content: flex-start; gap: 10px; padding: 10px 10px 16px; }
+      main > .panel:first-child { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; }
+      .turn-card { border-top: 0; padding: 0; }
+      .turn-card .eyebrow { display: none; }
+      .turn-name { font-size: 17px; }
+      .captured { margin: 0; min-height: 40px; }
+      .captured-count { width: 38px; height: 38px; }
+      .board-wrap { max-width: calc(100vw - 20px); }
+      .board { border-width: 6px; box-shadow: 5px 7px 0 rgba(27,42,65,.12); }
+      .piece { font-size: clamp(20px, 9vw, 38px); border-width: 2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark">♛</div>
+        <div><h1>PowerShift Chess</h1><small>Every capture changes the game</small></div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="helpBtn" aria-label="How to play">?</button>
+        <button class="primary-btn" id="newBtn">New game</button>
+      </div>
+    </header>
+
+    <main>
+      <aside class="panel turn-card">
+        <p class="eyebrow">On the move</p>
+        <div class="turn-name"><span class="turn-dot" id="turnDot"></span><span id="turnText">White</span></div>
+        <p class="eyebrow" style="margin-top:18px">Captures</p>
+        <div class="captured" id="captured"><div class="captured-count">0</div></div>
+      </aside>
+
+      <section class="board-wrap" aria-label="Chess board">
+        <div class="board" id="board"></div>
+      </section>
+
+      <aside class="panel rules-card">
+        <p class="eyebrow">The shift</p>
+        <div class="rule"><div class="rule-icon">↔</div><p><strong>Capture & swap</strong>Both pieces trade their powers.</p></div>
+        <div class="rule"><div class="rule-icon">♟</div><p><strong>Identity stays</strong>Your pawn remains a pawn, but moves like its partner.</p></div>
+        <div class="rule"><div class="rule-icon">♚</div><p><strong>Win the king</strong>Capture the opposing king to win.</p></div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <h2>How PowerShift works</h2>
+      <p>Move and capture normally. After a capture, the two pieces swap <strong>powers</strong>, not identities. For example, a pawn can gain rook movement while a rook becomes a pawn.</p>
+      <p>The king can also change powers—but capturing it wins the game. Pawns use the captured piece’s movement and still retain their original pawn identity for promotion.</p>
+      <button class="primary-btn" id="closeModal">Let’s play</button>
+    </div>
+  </div>
+
+  <script>
+    const symbols = { king:'♚', queen:'♛', rook:'♜', bishop:'♝', knight:'♞', pawn:'♟' };
+    const boardEl = document.getElementById('board');
+    const turnText = document.getElementById('turnText');
+    const turnDot = document.getElementById('turnDot');
+    const capturedEl = document.getElementById('captured');
+    const toast = document.getElementById('toast');
+    let board, turn, selected, validMoves, lastMove, captures, gameOver;
+
+    function makePiece(color, identity, power=identity) { return { color, identity, power }; }
+    function cloneBoard() { return board.map(row => row.map(p => p ? {...p} : null)); }
+
+    function newGame() {
+      board = Array.from({length:8},()=>Array(8).fill(null));
+      const back = ['rook','knight','bishop','queen','king','bishop','knight','rook'];
+      for(let c=0;c<8;c++) {
+        board[0][c]=makePiece('black',back[c]);
+        board[1][c]=makePiece('black','pawn');
+        board[6][c]=makePiece('white','pawn');
+        board[7][c]=makePiece('white',back[c]);
+      }
+      turn='white'; selected=null; validMoves=[]; lastMove=null; captures={white:0,black:0}; gameOver=false;
+      render();
+    }
+
+    function inside(r,c) { return r>=0 && r<8 && c>=0 && c<8; }
+    function addLineMoves(r,c,dr,dc,fromMoves, piece) {
+      for(let n=1;n<8;n++) {
+        let rr=r+dr*n, cc=c+dc*n;
+        if(!inside(rr,cc)) break;
+        const target=board[rr][cc];
+        if(!target) fromMoves.push([rr,cc,false]);
+        else { if(target.color!==piece.color) fromMoves.push([rr,cc,true]); break; }
+      }
+    }
+    function getMoves(r,c) {
+      const p=board[r][c]; if(!p) return [];
+      let moves=[]; const power=p.power;
+      if(power==='rook') { [[1,0],[-1,0],[0,1],[0,-1]].forEach(d=>addLineMoves(r,c,d[0],d[1],moves,p)); }
+      if(power==='bishop') { [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(d=>addLineMoves(r,c,d[0],d[1],moves,p)); }
+      if(power==='queen') { [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]].forEach(d=>addLineMoves(r,c,d[0],d[1],moves,p)); }
+      if(power==='king') { for(let dr=-1;dr<=1;dr++) for(let dc=-1;dc<=1;dc++) if(dr||dc) {let rr=r+dr,cc=c+dc;if(inside(rr,cc)&&(!board[rr][cc]||board[rr][cc].color!==p.color))moves.push([rr,cc,!!board[rr][cc]]);} }
+      if(power==='knight') { [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(d=>{let rr=r+d[0],cc=c+d[1];if(inside(rr,cc)&&(!board[rr][cc]||board[rr][cc].color!==p.color))moves.push([rr,cc,!!board[rr][cc]]);}); }
+      if(power==='pawn') {
+        const dir=p.color==='white'?-1:1, start=p.color==='white'?6:1;
+        if(inside(r+dir,c)&&!board[r+dir][c]) { moves.push([r+dir,c,false]); if(r===start&&!board[r+2*dir][c]) moves.push([r+2*dir,c,false]); }
+        [[r+dir,c-1],[r+dir,c+1]].forEach((q,i)=>{if(inside(q[0],q[1])&&board[q[0]][q[1]]&&board[q[0]][q[1]].color!==p.color)moves.push([q[0],q[1],true]);});
+      }
+      return moves;
+    }
+
+    function render() {
+      boardEl.innerHTML='';
+      for(let r=0;r<8;r++) for(let c=0;c<8;c++) {
+        const sq=document.createElement('button');
+        sq.className='square '+((r+c)%2?'dark':'light');
+        sq.setAttribute('aria-label',`Row ${r+1}, column ${c+1}`);
+        if(selected&&selected[0]==r&&selected[1]==c) sq.classList.add('selected');
+        if(lastMove&&(lastMove.from[0]==r&&lastMove.from[1]==c)) sq.classList.add('last-from');
+        if(lastMove&&(lastMove.to[0]==r&&lastMove.to[1]==c)) sq.classList.add('last-to');
+        const vm=validMoves.find(m=>m[0]==r&&m[1]==c);
+        if(vm){sq.classList.add('valid');if(vm[2])sq.classList.add('capture');}
+        const p=board[r][c];
+        if(p) {
+          const el=document.createElement('div'); el.className=`piece ${p.color}`;
+          el.textContent=symbols[p.power]||symbols[p.identity];
+          if(p.power!==p.identity) el.title=`Identity: ${p.identity} • Power: ${p.power}`;
+          else el.title=`${p.color} ${p.identity}`;
+          sq.appendChild(el);
+        }
+        sq.addEventListener('click',()=>clickSquare(r,c));
+        boardEl.appendChild(sq);
+      }
+      turnText.textContent=turn[0].toUpper?turn[0].toUpperCase()+turn.slice(1):turn;
+      turnDot.className='turn-dot '+(turn==='black'?'black':'');
+      capturedEl.innerHTML=`<div class="captured-count">${captures.white+captures.black}</div>`;
+    }
+
+    function showToast(message) { toast.textContent=message; toast.classList.add('show'); clearTimeout(showToast.timer); showToast.timer=setTimeout(()=>toast.classList.remove('show'),1800); }
+    function clickSquare(r,c) {
+      if(gameOver) return;
+      const p=board[r][c];
+      if(selected) {
+        const move=validMoves.find(m=>m[0]==r&&m[1]==c);
+        if(move) { movePiece(selected[0],selected[1],r,c,move[2]); return; }
+        if(p&&p.color===turn) { selected=[r,c]; validMoves=getMoves(r,c); render(); return; }
+        selected=null; validMoves=[]; render(); return;
+      }
+      if(p&&p.color===turn) { selected=[r,c]; validMoves=getMoves(r,c); render(); }
+    }
+
+    function movePiece(r,c,r2,c2,capture) {
+      const mover=board[r][c], target=capture?board[r2][c2]:null;
+      if(capture && target.identity==='king') {
+        board[r2][c2]={...mover}; board[r][c]=null;
+        captures[mover.color]++; gameOver=true; lastMove={from:[r,c],to:[r2,c2]}; selected=null; validMoves=[]; render(); showToast(`${mover.color==='white'?'White':'Black'} wins!`); return;
+      }
+      if(capture) {
+        const moverPower=mover.power, targetPower=target.power;
+        board[r2][c2]={...mover, power:targetPower};
+        board[r][c]={...target, power:moverPower};
+        captures[mover.color]++;
+        showToast(`Powers swapped: ${moverPower} ↔ ${targetPower}`);
+      } else {
+        board[r2][c2]=mover; board[r][c]=null;
+      }
+      const moved=board[r2][c2];
+      if(moved.identity==='pawn'&&(moved.color==='white'?r2===0:r2===7)) moved.power=moved.identity='queen';
+      lastMove={from:[r,c],to:[r2,c2]}; selected=null; validMoves=[]; turn=turn==='white'?'black':'white'; render();
+    }
+
+    document.getElementById('newBtn').addEventListener('click',()=>{newGame();showToast('New game started');});
+    document.getElementById('helpBtn').addEventListener('click',()=>document.getElementById('modal').classList.add('open'));
+    document.getElementById('closeModal').addEventListener('click',()=>document.getElementById('modal').classList.remove('open'));
+    document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal')e.currentTarget.classList.remove('open');});
+    newGame();
+  </script>
+</body>
+</html>
